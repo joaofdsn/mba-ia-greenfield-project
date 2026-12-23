@@ -23,8 +23,16 @@ See `docs/diagrams/software-arch.mermaid` for the full diagram. Key containers:
 - **Video Worker** (FFmpeg) → consumes jobs from queue, processes videos, updates DB and storage
 - **Database** (PostgreSQL) → users, channels, videos, comments, likes
 - **Object Storage** (S3/MinIO) → video files and thumbnails
-- **Message Queue** (TBD) → video processing job queue
+- **Message Queue** (BullMQ on Redis) → video processing job queue (`video-processing`)
 - **Email Service** (SMTP) → account confirmation and password recovery
+
+## Videos
+
+Upload and processing (Phase 03) live in `nestjs-project/` — details in `nestjs-project/CLAUDE.md` → "Videos (upload and processing)".
+
+- **Endpoints:** `POST /videos` (draft + presigned multipart upload), `GET /videos/:id`, `GET /videos/:id/upload` (resume), `POST /videos/:id/upload/complete` (enqueues processing, `202`), and the public `GET /videos/:slug/stream` / `GET /videos/:slug/download` (`302` to a presigned URL, only for `ready` videos). Contract in `nestjs-project/openapi.json`.
+- **Worker:** the `video-worker` Compose service runs the same NestJS code with the `src/worker.ts` entry point (`npm run start:worker:dev`), consuming the BullMQ `video-processing` queue: ffprobe metadata + FFmpeg thumbnail, then `processing → ready | failed`.
+- **Storage:** the `minio` Compose service holds one private bucket (`S3_BUCKET`) with `videos/<id>/original` and `thumbnails/<id>.jpg`. Video bytes never pass through the API: clients upload and play through presigned URLs signed for `S3_PUBLIC_ENDPOINT` (the only `localhost` host in the configuration — it is used for URLs handed to clients outside Docker, never for container-to-container calls).
 
 ## Docker Networking
 

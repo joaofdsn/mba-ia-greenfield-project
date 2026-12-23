@@ -32,4 +32,24 @@ export default tseslint.config(
       "prettier/prettier": ["error", { endOfLine: "auto" }],
     },
   },
+  {
+    // Jest matchers (expect.any, objectContaining), jest.fn() mocks and
+    // supertest's res.body are typed `any` by the libraries themselves, and
+    // `expect(mock.method)` is the idiomatic Jest pattern that unbound-method
+    // flags (typescript-eslint docs advise disabling it for test files).
+    // Production code keeps the full no-unsafe-* and unbound-method checks.
+    files: [
+      '**/*.spec.ts',
+      '**/*.integration-spec.ts',
+      '**/*.e2e-spec.ts',
+    ],
+    rules: {
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
+      '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-unsafe-argument': 'off',
+      '@typescript-eslint/unbound-method': 'off',
+    },
+  },
 );
