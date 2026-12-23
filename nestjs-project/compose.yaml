@@ -25,6 +25,9 @@ services:
       context: .
       dockerfile: Dockerfile.dev
     command: ["npm", "run", "start:worker:dev"]
+    # On a fresh clone the worker starts before `npm install` has run inside
+    # nestjs-api; it keeps restarting until node_modules exists, then stays up.
+    restart: unless-stopped
     volumes:
       - .:/home/node/app
     depends_on:

@@ -15,7 +15,7 @@ Then verify each infrastructure service is actually ready to accept connections 
 - **PostgreSQL:** `docker compose exec db pg_isready -U streamtube` — expect `accepting connections`
 - **Redis:** `docker compose exec redis redis-cli ping` — expect `PONG` (the service also has a Compose healthcheck → `healthy`)
 - **MinIO:** `curl -s -o /dev/null -w '%{http_code}' http://localhost:9000/minio/health/live` — expect `200`. The `cgr.dev/chainguard/minio` image is distroless (no shell), so it has no Compose healthcheck and shows `Up`, not `healthy`; `StorageService` retries the bucket bootstrap while MinIO starts.
-- **Video worker:** `docker compose logs video-worker` — expect `Video worker started`. The `video-worker` service is infrastructure for the upload flow: it starts with `docker compose up -d` (unlike the API dev server).
+- **Video worker:** `docker compose logs video-worker` — expect `Video worker started`. The `video-worker` service is infrastructure for the upload flow: it starts with `docker compose up -d` (unlike the API dev server). It has `restart: unless-stopped`: on a fresh clone it keeps restarting until `npm install` has populated `node_modules`, then stays up.
 
 Only start the NestJS dev server (`npm run start:dev`) when the user **explicitly** asks to run the application — never as part of "start the environment".
 
